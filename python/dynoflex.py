@@ -89,6 +89,8 @@ class DynoFlex(Message):
 
     @classmethod
     def from_msg(cls, other):
+        if other is None:
+            return None
         return cls(other.module_name, other.message_name, other.payload)
 
     @property
