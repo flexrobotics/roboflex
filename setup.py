@@ -50,7 +50,7 @@ long_description = (Path(__file__).parent / "README.md").read_text()
 
 setup(
     name='roboflex',
-    version='0.1.39',
+    version='0.1.40',
     description='Roboflex Core Library: a C++20 and python library for distributed robotics and automation.',
     url="https://github.com/flexrobotics/roboflex",
     author='Colin Prepscius',
@@ -71,7 +71,7 @@ setup(
     keywords = ["robotics", "middleware", "flexbuffers", "python", "c++", "c++20"],
     license = "MIT",
     python_requires='>=3.6',
-    install_requires=['numpy'],
+    install_requires=['numpy>=2.0'],
     ext_modules=[CMakeExtension('roboflex/roboflex_core_python_ext')],
     cmdclass=dict(build_ext=CMakeBuild),
     py_modules=['dynoflex', 'flexbuffers', 'flextensors', '__init__'],
