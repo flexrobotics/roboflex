@@ -57,8 +57,6 @@ uint32_t UniversalDataPlayer::read_and_signal()
     uint32_t size;
     memcpy(&size, sizebuf, 4);
 
-    num_bytes_replayed += size;
-
     // read in size bytes
     char * buf = new char[size];
     input_file_stream.read(buf, size);
@@ -119,7 +117,7 @@ bool UniversalDataPlayer::produce()
             }
         }
 
-        read_and_signal();
+        num_bytes_replayed += read_and_signal();
         return true;
     }
 
