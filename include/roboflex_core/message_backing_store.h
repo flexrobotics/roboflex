@@ -104,13 +104,13 @@ struct MessageBackingStoreVector: public MessageBackingStore
     vector<uint8_t> vec_bytes;
 };
 
-// Assumes you allocated bytes with 'new': will call 'delete data' in destructor
+// Assumes you allocated bytes with 'new[]': will call 'delete[] data' in destructor
 struct MessageBackingStoreNew: public MessageBackingStore
 {
     MessageBackingStoreNew(uint8_t* data, size_t size):
         data(data), size(size) {}
 
-    virtual ~MessageBackingStoreNew() { delete data; }
+    virtual ~MessageBackingStoreNew() { delete[] data; }
 
     uint8_t* get_raw_data() override { return data; }
     const uint8_t* get_raw_data() const override { return data; }
