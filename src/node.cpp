@@ -263,6 +263,9 @@ void Node::notify_self(MessagePtr m)
 
 MessagePtr Node::signal(MessagePtr m)
 {
+    if (m == nullptr) {
+        return nullptr;
+    }
     m->set_sender_info(get_name(), get_guid(), message_send_counter);
     notify_observers(m);
     return m;
@@ -270,6 +273,9 @@ MessagePtr Node::signal(MessagePtr m)
 
 MessagePtr Node::signal_self(MessagePtr m)
 {
+    if (m == nullptr) {
+        return nullptr;
+    }
     m->set_sender_info(get_name(), get_guid(), message_send_counter);
     notify_self(m);
     return m;

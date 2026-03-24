@@ -71,6 +71,7 @@ public:
     // --- Signal and receive methods. ---
 
     // Signalling sends messages to nodes I connect to.
+    // Passing nullptr is allowed and is a no-op.
     MessagePtr signal(MessagePtr m);
     MessagePtr signal_self(MessagePtr m);
 
