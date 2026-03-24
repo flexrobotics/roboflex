@@ -98,6 +98,7 @@ size_t Node::num_observers() const
 
 std::list<Node::NodePtr> Node::get_observers() const
 {
+    const std::lock_guard<std::recursive_mutex> lock(observer_collection_mutex);
     return observers;
 }
 
@@ -242,11 +243,15 @@ void Node::filter_nodes(NodeFilterCallback filter_fun)
 
 void Node::notify_observers(MessagePtr m)
 {
-    const std::lock_guard<std::recursive_mutex> lock(observer_collection_mutex);
+    std::vector<Node::NodePtr> observers_snapshot;
+    {
+        const std::lock_guard<std::recursive_mutex> lock(observer_collection_mutex);
 
-    message_send_counter += 1;
+        message_send_counter += 1;
+        observers_snapshot = std::vector<Node::NodePtr>(observers.begin(), observers.end());
+    }
 
-    for (auto o: observers) {
+    for (auto o: observers_snapshot) {
         o->receive_from(m, *this);
     }
 }
