@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.18)
 
 option(BUILD_ROBOFLEX_PYTHON_EXT "Build the Roboflex Python Extension" ON)
+option(BUILD_ROBOFLEX_TESTS "Build roboflex core tests" OFF)
 
-project(roboflex_core VERSION 0.1.40)
+project(roboflex_core VERSION 0.1.41)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
@@ -68,7 +69,7 @@ target_include_directories(eigen INTERFACE ${eigen_download_SOURCE_DIR})
 # Download and configure flatbuffers (although we only use flexbuffers)
 FetchContent_Declare(flatbuffers
     GIT_REPOSITORY https://github.com/colinator/flatbuffers.git
-    GIT_TAG origin/master
+    GIT_TAG 11bbc5dc015d3ade299d76506ebe96a96353fa3c
 )
 
 # We want to be able to use ${flatbuffers_SOURCE_DIR}
@@ -239,6 +240,14 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/roboflex_coreConfig.cmake
 install(TARGETS tensors_0_cpp basic_0_cpp
     RUNTIME DESTINATION bin/examples
 )
+
+
+# --------------------
+# build tests
+
+if(BUILD_ROBOFLEX_TESTS)
+    add_subdirectory(test)
+endif()
 
 
 # --------------------
