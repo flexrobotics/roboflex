@@ -57,6 +57,9 @@ public:
     bool is_metrics_instrumented() const { return metrics_instrumented; }
 
 protected:
+    void walk_graph_nodes(NodeWalkCallback node_fun, bool forwards);
+    void walk_graph_connections(ConnectionWalkCallback connection_fun, bool forwards);
+    void filter_graph_nodes(NodeFilterCallback filter_fun);
 
     void instrument_metrics();
     void deinstrument_metrics();
@@ -72,6 +75,7 @@ protected:
     shared_ptr<Node> metrics_publisher = nullptr;
 
     bool debug;
+    mutable std::recursive_mutex graph_operation_mutex;
 
     RunnableNodePtr _node_to_run = nullptr;
 };

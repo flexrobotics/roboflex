@@ -40,7 +40,7 @@ public:
             signal(m);
         }
     }
-
+    
 protected:
     std::string _message_name;
 };

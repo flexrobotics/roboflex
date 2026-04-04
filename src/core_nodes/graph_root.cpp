@@ -4,6 +4,120 @@
 namespace roboflex {
 namespace nodes {
 
+namespace {
+
+void walk_nodes_from(
+    Node::NodeWalkCallback node_fun,
+    Node::NodePtr node,
+    std::set<Node::NodePtr>& visited,
+    bool forwards,
+    int level = 0)
+{
+    if (visited.find(node) != visited.end()) {
+        return;
+    }
+
+    visited.insert(node);
+
+    auto children = node->get_observers();
+    if (forwards) {
+        node_fun(node, level);
+        for (auto& child: children) {
+            walk_nodes_from(node_fun, child, visited, true, level + 1);
+        }
+    } else {
+        for (auto& child: children) {
+            walk_nodes_from(node_fun, child, visited, false, level + 1);
+        }
+        node_fun(node, level);
+    }
+}
+
+void walk_connections_from(
+    Node::ConnectionWalkCallback connection_fun,
+    Node::NodePtr node,
+    std::set<Node::NodePtr>& visited,
+    bool forwards,
+    int level = 0)
+{
+    if (visited.find(node) != visited.end()) {
+        return;
+    }
+
+    visited.insert(node);
+
+    auto children = node->get_observers();
+    for (auto& child: children) {
+        if (forwards) {
+            connection_fun(node, child, level);
+            walk_connections_from(connection_fun, child, visited, true, level + 1);
+        } else {
+            walk_connections_from(connection_fun, child, visited, false, level + 1);
+            connection_fun(node, child, level);
+        }
+    }
+}
+
+void filter_from(
+    Node::NodeFilterCallback filter_fun,
+    Node* parent,
+    Node::NodePtr child,
+    std::set<Node::NodePtr>& visited,
+    int level = 0)
+{
+    if (visited.find(child) != visited.end()) {
+        return;
+    }
+
+    visited.insert(child);
+
+    bool keep_node = filter_fun(child, level);
+    auto grand_children = child->get_observers();
+
+    if (!keep_node) {
+        parent->disconnect(child);
+        for (auto& grand_child: grand_children) {
+            parent->connect(grand_child);
+        }
+    }
+
+    for (auto& grand_child: grand_children) {
+        filter_from(filter_fun, child.get(), grand_child, visited, level + 1);
+    }
+}
+
+}
+
+void GraphRoot::walk_graph_nodes(NodeWalkCallback node_fun, bool forwards)
+{
+    const std::lock_guard<std::recursive_mutex> lock(graph_operation_mutex);
+    std::set<NodePtr> visited;
+    auto children = this->get_observers();
+    for (auto& child: children) {
+        walk_nodes_from(node_fun, child, visited, forwards);
+    }
+}
+
+void GraphRoot::walk_graph_connections(ConnectionWalkCallback connection_fun, bool forwards)
+{
+    const std::lock_guard<std::recursive_mutex> lock(graph_operation_mutex);
+    std::set<NodePtr> visited;
+    auto children = this->get_observers();
+    for (auto& child: children) {
+        walk_connections_from(connection_fun, child, visited, forwards);
+    }
+}
+
+void GraphRoot::filter_graph_nodes(NodeFilterCallback filter_fun)
+{
+    const std::lock_guard<std::recursive_mutex> lock(graph_operation_mutex);
+    std::set<NodePtr> visited;
+    auto children = this->get_observers();
+    for (auto& child: children) {
+        filter_from(filter_fun, this, child, visited);
+    }
+}
+
 GraphRoot::GraphRoot(
     const float metrics_printing_frequency_hz,
     const string& name, 
@@ -38,7 +152,7 @@ void GraphRoot::start_all(RunnableNodePtr node_to_run)
 {
     this->_node_to_run = node_to_run;
 
-    this->walk_nodes_backwards([node_to_run, debug=debug](NodePtr node, int){
+    this->walk_graph_nodes([node_to_run, debug=debug](NodePtr node, int){
         auto rn = std::dynamic_pointer_cast<RunnableNode>(node);
         if (rn && rn != node_to_run) {
             if (debug) {
@@ -46,7 +160,7 @@ void GraphRoot::start_all(RunnableNodePtr node_to_run)
             }
             rn->start();
         }
-    });
+    }, false);
 
     if (node_to_run) {
         if (debug) {
@@ -74,7 +188,7 @@ void GraphRoot::profile(RunnableNodePtr node_to_run)
 
 void GraphRoot::stop()
 {
-    this->walk_nodes_forwards([debug=debug, node_to_run=this->_node_to_run](NodePtr node, int){
+    this->walk_graph_nodes([debug=debug, node_to_run=this->_node_to_run](NodePtr node, int){
         auto rn = std::dynamic_pointer_cast<RunnableNode>(node);
         if (rn && rn != node_to_run) {
             if (debug) {
@@ -82,7 +196,7 @@ void GraphRoot::stop()
             }
             rn->stop();
         }
-    });
+    }, true);
 
     if (this->is_metrics_instrumented()) {
         if (this->metrics_trigger != nullptr) {
@@ -140,9 +254,9 @@ void GraphRoot::instrument_metrics()
     }
 
     // Insert metrics nodes on each connection.
-    this->walk_connections_backwards([this](NodePtr n1, NodePtr n2, int){
+    this->walk_graph_connections([this](NodePtr n1, NodePtr n2, int){
         this->insert_metrics_between(n1, n2);
-    });
+    }, false);
 
     this->metrics_instrumented = true;
 }
@@ -154,7 +268,7 @@ void GraphRoot::deinstrument_metrics()
     }
 
     // Remove all Metrics Nodes
-    this->filter_nodes([this](NodePtr n, int){
+    this->filter_graph_nodes([this](NodePtr n, int){
         return this->test_and_remove_metrics_node(n);
     });
 

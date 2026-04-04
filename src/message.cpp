@@ -162,6 +162,8 @@ void copy_flex(flexbuffers::Builder& fbb, const flexbuffers::Reference& vr)
     case flexbuffers::FBT_BOOL:
         fbb.Add(vr.AsBool());
         break;
+    case flexbuffers::FBT_MAX_TYPE:
+        break;
     // default:
     //     break;
     }
