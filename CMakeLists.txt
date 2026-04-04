@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.18)
 option(BUILD_ROBOFLEX_PYTHON_EXT "Build the Roboflex Python Extension" ON)
 option(BUILD_ROBOFLEX_TESTS "Build roboflex core tests" OFF)
 
-project(roboflex_core VERSION 0.1.42)
+project(roboflex_core VERSION 0.1.43)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
