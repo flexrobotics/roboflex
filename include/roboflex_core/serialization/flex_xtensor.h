@@ -188,7 +188,10 @@ flextensor_adaptor<T> deserialize_flex_array(flexbuffers::Reference r, bool prin
     flexbuffers::Map m = r.AsMap();
 
     // read shape
-    std::vector<size_t> vshape = tensor_shape(r);
+    auto tensor_shape_raw = tensor_shape(r);
+    std::vector<typename flextensor_adaptor<T>::size_type> vshape(
+        tensor_shape_raw.begin(),
+        tensor_shape_raw.end());
 
     // dimension check
     // NONE!!!
@@ -242,7 +245,10 @@ flextensor_adaptor<T> deserialize_flex_tensor(flexbuffers::Reference r, bool pri
     flexbuffers::Map m = r.AsMap();
 
     // read shape
-    std::vector<size_t> vshape = tensor_shape(r);
+    auto tensor_shape_raw = tensor_shape(r);
+    std::vector<typename flextensor_adaptor<T>::size_type> vshape(
+        tensor_shape_raw.begin(),
+        tensor_shape_raw.end());
 
     // dimension check
     if (vshape.size() != NDimensions) {
