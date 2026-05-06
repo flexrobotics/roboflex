@@ -189,7 +189,7 @@ flextensor_adaptor<T> deserialize_flex_array(flexbuffers::Reference r, bool prin
 
     // read shape
     auto tensor_shape_raw = tensor_shape(r);
-    std::vector<typename flextensor_adaptor<T>::size_type> vshape(
+    typename flextensor_adaptor<T>::shape_type vshape(
         tensor_shape_raw.begin(),
         tensor_shape_raw.end());
 
@@ -246,7 +246,7 @@ flextensor_adaptor<T> deserialize_flex_tensor(flexbuffers::Reference r, bool pri
 
     // read shape
     auto tensor_shape_raw = tensor_shape(r);
-    std::vector<typename flextensor_adaptor<T>::size_type> vshape(
+    typename flextensor_adaptor<T>::shape_type vshape(
         tensor_shape_raw.begin(),
         tensor_shape_raw.end());
 
@@ -307,7 +307,10 @@ flextensor_adaptor<T> deserialize_flex_tensor_no_dim_check(flexbuffers::Referenc
     flexbuffers::Map m = r.AsMap();
     
     // read shape
-    std::vector<size_t> vshape = tensor_shape(r);
+    auto tensor_shape_raw = tensor_shape(r);
+    typename flextensor_adaptor<T>::shape_type vshape(
+        tensor_shape_raw.begin(),
+        tensor_shape_raw.end());
 
     // read datatype code and check against what's being asked for
     auto dtype = tensor_type_code(r);

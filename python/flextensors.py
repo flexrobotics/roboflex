@@ -7,7 +7,7 @@ import numpy as np
 def _dicthaskeys(d, keys):
     """Does the dict have all those keys?"""
     assert isinstance(d, dict)
-    return all([v in keys for v in d])
+    return all([v in d for v in keys])
 
 def _dicthasonlykeys(d, keys):
     """Does the dict have only those keys?"""
